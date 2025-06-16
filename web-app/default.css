@@ -1,0 +1,109 @@
+:root {
+    --cell-size: 48px;
+    --gap-size: 4px;
+    --board-bg: #2e2e2e;
+    --background: #d0d0d0;
+    --highlight: #a7d8ff;
+    --marble-empty: url("./assets/black.png");
+    --transition: 0.2s ease;
+    font-family: "Fira Sans", sans-serif;
+  }
+  
+  body {
+    margin: 0;
+    background: var(--background);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100vh;
+  }
+  
+  header {
+    padding: 1rem;
+    background: #444;
+    color: white;
+    width: 100%;
+    text-align: center;
+  }
+  
+  #player-info {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin: 1rem;
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+  
+  #board-container {
+    transform: rotate(45deg);
+    margin: 1rem;
+  }
+  
+  #board {
+    display: grid;
+    grid-template-columns: repeat(9, var(--cell-size));
+    grid-template-rows: repeat(9, var(--cell-size));
+    gap: var(--gap-size);
+    background: var(--board-bg);
+    padding: var(--gap-size);
+    transform: rotate(-45deg);
+  }
+  
+  .cell {
+    width: var(--cell-size);
+    height: var(--cell-size);
+    background: var(--marble-empty);
+    background-size: cover;
+    border: 1px solid #555;
+    transition: background var(--transition), outline var(--transition);
+  }
+  
+  .cell.player1 {
+    background: url("./assets/white.png");
+    background-size: cover;
+  }
+  
+  .cell.player2 {
+    background: url("./assets/red.png");
+    background-size: cover;
+  }
+  
+  .cell.highlight {
+    outline: 3px solid var(--highlight);
+  }
+  
+  .cell.selected {
+    outline: 3px solid #fff;
+  }
+  
+  #controls {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  
+  button {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    font-weight: bold;
+    background: #444;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background var(--transition);
+  }
+  
+  button:hover {
+    background: #666;
+  }
+  
+  #winner-message {
+    margin-top: 1rem;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: green;
+  }
+  
