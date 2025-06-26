@@ -16,14 +16,13 @@ const instruction_slides = [
       one to move there. If additional hops are possible, new destinations will
       appear, allowing you to chain moves together.
       <br /><br />
-      You may click <strong>Undo</strong> to reverse your move one hop at a
-      time. Your original starting cell remains highlighted so you can return
-      to it at any point.
-      <br /><br />
-      Once you are satisfied with your move, click <strong>End Turn</strong> to
-      confirm and switch to the next player. The <strong>Reset</strong> button
-      restarts the game, and you can keep track of who's turn it is in the panel
-      on the left.
+      You may click <strong>Undo</strong> or <strong>Delete</strong> to reverse
+      your move one hop at a time. Your original starting cell remains
+      highlighted so you can return to it at any point.
+      Once you are satisfied with your move, click <strong>End Turn</strong> or
+      <strong>Space</strong>to confirm and switch to the next player. The
+      <strong>Reset</strong> button restarts the game, and you can keep track
+      of who's turn it is in the panel on the left.
 
     </div>`,
 
@@ -390,6 +389,8 @@ const handle_undo = function () {
         false
     );
 
+    valid_destinations = R.uniq([...valid_destinations, selected_from]);
+
     has_moved = true;
     render_preview_move(last_pos);
 };
@@ -557,3 +558,16 @@ el("close_win_popup").onclick = function () {
 
 update_ui();
 update_action_buttons();
+
+window.addEventListener("keydown", function (e) {
+    // 'Backspace' for Mac delete key, 'Delete' for full keyboards
+    if (e.key === "Backspace" || e.key === "Delete") {
+        handle_undo();
+        e.preventDefault(); // Prevent browser going back
+    }
+
+    if (e.code === "Space") {
+        handle_end_turn();
+        e.preventDefault(); // Prevent page scroll
+    }
+});
