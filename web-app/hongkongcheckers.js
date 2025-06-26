@@ -185,7 +185,7 @@ HKCheckers.directions = Object.freeze([
 ]);
 
 /**
- * Returns all valid destination positions for a piece at a given position.
+ * Returns all valid destination positions for a piece at any given position.
  * Includes adjacent step moves and all recursively valid hop moves.
  *
  * @memberof HKCheckers
@@ -201,18 +201,32 @@ HKCheckers.get_valid_moves = function (board, position) {
 };
 
 /**
- * Helper function to check whether a position is within bounds and empty.
+ * Returns different position checkers depending on type.
+ * - "on_board": checks only bounds
+ * - "empty": checks if cell is on board and empty (=== 0)
+ * - "occupied": checks if cell is on board and contains a piece (1 or 2)
  *
- * @param {HKCheckers.Board} board - The board to check against
- * @returns {(position: HKCheckers.Position) => boolean}
+ * @param {HKCheckers.Board} board
+ * @returns {Object} { is_on_board, is_empty, is_occupied }
  */
-const is_valid_position = function (board) {
-    return function ([row, col]) {
-        return (
-            row >= 0 && row < 9 &&
-            col >= 0 && col < 9 &&
-            R.path([row, col], board) === 0
-        );
+const make_position_checkers = function (board) {
+    const is_on_board = function ([row, col]) {
+        return row >= 0 && row < 9 && col >= 0 && col < 9;
+    };
+
+    const is_empty = function (pos) {
+        return is_on_board(pos) && R.path(pos, board) === 0;
+    };
+
+    const is_occupied = function (pos) {
+        const val = R.path(pos, board);
+        return is_on_board(pos) && (val === 1 || val === 2);
+    };
+
+    return {
+        is_on_board: is_on_board,
+        is_empty: is_empty,
+        is_occupied: is_occupied
     };
 };
 
@@ -226,66 +240,147 @@ const is_valid_position = function (board) {
 const get_step_moves = function (board, position) {
     const row = position[0];
     const col = position[1];
-    const is_valid = is_valid_position(board);
+
+    const checkers = make_position_checkers(board);
+    const is_empty = checkers.is_empty;
 
     return R.pipe(
         R.map(function (delta) {
-            const delta_row = delta[0];
-            const delta_col = delta[1];
-            return [row + delta_row, col + delta_col];
+            return [row + delta[0], col + delta[1]];
         }),
-        R.filter(is_valid)
+        R.filter(is_empty)
     )(HKCheckers.directions);
 };
 
 
+HKCheckers.get_step_moves = get_step_moves;
+
 /**
- * Returns all recursively valid hop destinations for a piece.
+ * Helper function that computes all valid landing positions in one direction
+ * for a hop move. A hop must jump over an occupied cell (1 or 2) and land on
+ * an empty cell (0). The function checks both before and after the mid cell
+ * to ensure a clear path.
  *
- * @param {HKCheckers.Board} board - The board to check
- * @param {HKCheckers.Position} start - Starting position of the piece
- * @returns {HKCheckers.Position[]} List of reachable positions via hops
+ * @function get_clear_hop_landing
+ * @param {function(HKCheckers.Position): number} get - Function that returns
+ * the board value at a position.
+ * @param {function(HKCheckers.Position): boolean} is_valid - Function that
+ * checks if a position is on the board.
+ * @param {number} row - Starting row of the hop.
+ * @param {number} col - Starting column of the hop.
+ * @param {number} delta_row - Row direction vector (e.g. -1, 0, 1).
+ * @param {number} delta_col - Column direction vector (e.g. -1, 0, 1).
+ * @param {number=} max_distance - Max distance to search for hop (default = 4)
+ * @returns {HKCheckers.Position[]} List of valid landing positions.
+ */
+const get_clear_hop_landing = function (
+    get,
+    is_on_board,
+    row,
+    col,
+    delta_row,
+    delta_col,
+    max_distance = 4
+) {
+    let hops = [];
+
+    let x = 1;
+    while (x <= max_distance) {
+        const mid = [row + delta_row * x, col + delta_col * x];
+        const landing = [row + delta_row * x * 2, col + delta_col * x * 2];
+
+        if (!is_on_board(mid) || !is_on_board(landing)) {
+            break;
+        }
+
+        let clear_before = true;
+        let k = 1;
+        while (k < x && clear_before) {
+            if (get([row + delta_row * k, col + delta_col * k]) !== 0) {
+                clear_before = false;
+            }
+            k += 1;
+        }
+
+        let clear_after = true;
+        k = 1;
+        while (k < x && clear_after) {
+            if (get([mid[0] + delta_row * k, mid[1] + delta_col * k]) !== 0) {
+                clear_after = false;
+            }
+            k += 1;
+        }
+
+        const mid_value = get(mid);
+        const landing_value = get(landing);
+
+        if (
+            clear_before && clear_after &&
+            (mid_value === 1 || mid_value === 2) &&
+            landing_value === 0
+        ) {
+            hops.push(landing);
+            break;
+        }
+
+        x += 1;
+    }
+
+    return hops;
+};
+
+
+/**
+ * Recursively finds all valid hop destinations for a marble starting
+ * at a given position. Allows multi-hop paths. The original start
+ * position is treated as empty during exploration.
+ *
+ * @function get_recursive_hop_moves
+ * @param {HKCheckers.Board} board - The current game board.
+ * @param {HKCheckers.Position} start - Starting position of the marble.
+ * @returns {HKCheckers.Position[]} All reachable hop destinations.
  */
 const get_recursive_hop_moves = function (board, start) {
-    const is_valid = is_valid_position(board);
+    const {is_on_board} = make_position_checkers(board);
     const visited = new Set();
     const hops = [];
 
-    const explore = function (position) {
-        const row = position[0];
-        const col = position[1];
+    const get = function (pos) {
+        return (
+            R.equals(pos, start)
+            ? 0
+            : R.path(pos, board)
+        );
+    };
+
+    const explore = function (pos) {
+        const row = pos[0];
+        const col = pos[1];
         let i = 0;
 
         while (i < HKCheckers.directions.length) {
-            const delta = HKCheckers.directions[i];
-            const delta_row = delta[0];
-            const delta_col = delta[1];
-            let x = 1;
-            let searching = true;
+            const dr = HKCheckers.directions[i][0];
+            const dc = HKCheckers.directions[i][1];
+            const new_hops = get_clear_hop_landing(
+                get,
+                is_on_board,
+                row,
+                col,
+                dr,
+                dc,
+                4
+            );
 
-            while (searching) {
-                const mid = [row + delta_row * x, col + delta_col * x];
-                const landing = [
-                    row + delta_row * x * 2,
-                    col + delta_col * x * 2
-                ];
-
-                const mid_value = R.path(mid, board);
-                if (mid_value === undefined) {
-                    searching = false;
-                } else if (mid_value === 0) {
-                    x += 1;
-                } else {
-                    if (is_valid(landing)) {
-                        const key = landing.toString();
-                        if (!visited.has(key)) {
-                            visited.add(key);
-                            hops.push(landing);
-                            explore(landing);
-                        }
-                    }
-                    searching = false;
+            let j = 0;
+            while (j < new_hops.length) {
+                const landing = new_hops[j];
+                const key = landing.toString();
+                if (!visited.has(key) && !R.equals(landing, start)) {
+                    visited.add(key);
+                    hops.push(landing);
+                    explore(landing);
                 }
+                j += 1;
             }
 
             i += 1;
@@ -297,8 +392,68 @@ const get_recursive_hop_moves = function (board, start) {
 };
 
 
+/**
+ * Returns the subset of valid destinations for a piece that are directly
+ * reachable from the current position, either by a one-step move or a one-hop
+ * jump. Used by the UI to highlight immediate move options when a player
+ * selects a piece.
+ *
+ * @function HKCheckers.get_adjacent_in
+ * @param {HKCheckers.Board} board - The current board state.
+ * @param {HKCheckers.Position[]} valid - Full list of valid destinations
+ * computed for the selected piece.
+ * @param {HKCheckers.Position} current - The currently position of piece.
+ * @param {boolean} first - True if this is the first move in the turn.
+ * @param {HKCheckers.Position} [start] - The starting position for the turn;
+ * treated as empty and excluded from final landing options.
+ * @returns {HKCheckers.Position[]} List of destinations to highlight.
+ */
+HKCheckers.get_adjacent_in = function (board, valid, current, first, start) {
+    if (!current || !Array.isArray(current)) {
+        return [];
+    }
 
+    const [row, col] = current;
+    const result = [];
 
+    const {is_on_board} = make_position_checkers(board);
+
+    const get = function (pos) {
+        return (
+            (start && R.equals(pos, start))
+            ? 0
+            : R.path(pos, board)
+        );
+    };
+
+    if (first) {
+        const step_moves = get_step_moves(board, current);
+        result.push.apply(result, valid.filter(function (pos) {
+            return step_moves.some(function (x) {
+                return R.equals(pos, x);
+            });
+        }));
+    }
+
+    let i = 0;
+    while (i < HKCheckers.directions.length) {
+        const dr = HKCheckers.directions[i][0];
+        const dc = HKCheckers.directions[i][1];
+        const hops = get_clear_hop_landing(
+            get,
+            is_on_board,
+            row,
+            col,
+            dr,
+            dc,
+            4
+        );
+        result.push.apply(result, hops);
+        i += 1;
+    }
+
+    return R.uniq(result);
+};
 
 /**
  * Moves a piece from one position to another.
@@ -375,17 +530,14 @@ HKCheckers.is_winning_for_player = function (board, player) {
 HKCheckers.play_turn = function (state, from, to) {
     const {board, current_player} = state;
 
-    // Validate move
     const valid_moves = HKCheckers.get_valid_moves(board, from);
     const is_valid = R.any(R.equals(to), valid_moves);
     if (!is_valid) {
         throw new Error(`Invalid move from ${from} to ${to}`);
     }
 
-    // Apply move
     const updated_board = HKCheckers.apply_move(board, from, to);
 
-    // Check win
     const winner = (
         HKCheckers.is_winning_for_player(updated_board, current_player)
         ? current_player

@@ -1,35 +1,80 @@
-<!-- In HTML Comments are written like this -->
-<!-- They can all be removed for your apps -->
-<!doctype html> <!-- This first line tells browsers to expect modern standard html 5 -->
-<html lang="en-gb"> <!-- This is indicates the page is written in British English, useful for accessibility -->
-<meta charset="utf-8"> <!-- This indicates how the file is encoded. utf-8 is standard -->
-<title>Hong Kong Checkers</title> <!-- All pages need a title, this will be displayed in the browser's title bar -->
-<link rel="stylesheet" href="default.css"> <!-- Import style sheet – default.css -->
-<!--<link rel="icon" href="./assets/favicon.png"> Import 'Favorites Icon' – favicon.png -->
-<script type="module" src="main.js"></script> <!-- Load the main script. Must be type="module". Have only one of these -->
+<!doctype html> 
+<html lang="en-gb"> 
+<meta charset="utf-8"> 
+<title>Hong Kong Checkers</title> 
+<link rel="stylesheet" href="default.css">
+<script type="module" src="main.js"></script> 
 
-</head>
-<body>
-  <header>
-    <h1>Hong Kong Checkers 🇭🇰</h1>
-  </header>
+<header>
+  <h1 id="title">Hong Kong Checkers</h1>
+  <a href="../docs/index.html" target="_blank">API Documentation</a>
+</header>
 
-  <div id="player-info">
-    <div id="player-1-label" class="player-label">Player 1 ⚪</div>
-    <div id="current-player">Current: Player 1</div>
-    <div id="player-2-label" class="player-label">Player 2 🔴</div>
+<main tabindex="-1">
+  <img id="watermark" src="assets/hkwatermark.png" alt="watermark" />
+  <div id="board-wrapper">
+    <div id="board-skew">
+      <div id="board">
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="sidebar">
+  <label>
+    <span class="player-label">Player 1:</span>
+    <input type="text" id="player1_name" placeholder="Enter name">
+  </label>
+
+  <label>
+    <span class="player-label">Player 2:</span>
+    <input type="text" id="player2_name" placeholder="Enter name">
+  </label>
+
+  <div id="turn_display">
+    It’s your turn, <span id="current_player_name">Player 1</span>!
   </div>
 
-  <div id="board-container">
-    <div id="board"></div>
+  <div style="margin-top: 0.5rem; text-align: center;">
+    <img id="current_marble" src="assets/red.png" alt="Player Marble" style="width: 40px; height: 40px;">
   </div>
+</div>
 
-  <div id="controls">
-    <button id="undo-button">Undo</button>
-    <button id="end-turn-button">End Turn</button>
-    <button id="reset-button">Reset</button>
+<button id="instructions_btn">How to Play</button>
+<div id="instruction_popup" class="popup hidden">
+  <div class="popup-content">
+    <div id="instruction_dots" class="instruction-dots"></div>
+    <button id="close_popup" class="popup-close">&times;</button>
+    <div id="instruction_content"></div>
+    <button id="next_instruction" class="btn">Next</button>
   </div>
+</div>
 
-  <div id="winner-message" hidden></div>
-</body>
+
+<div id="move_action_buttons">
+  <button id="undo_btn">Undo</button>
+  <button id="end_turn_btn">End Turn</button>
+</div>
+
+<div id="reset_wrapper">
+  <button id="reset_btn">Reset Game</button>
+
+  <div id="reset_confirm"  class="hidden" >
+    <p>Are you sure?</p>
+    <div class="reset_confirm_buttons">
+      <button id="confirm_yes">Yes</button>
+      <button id="confirm_no">No</button>
+    </div>
+  </div>
+</div>
+
+<div id="win-popup"  class="popup hidden">
+  <div class="popup-content">
+    <p id="win-message">Player X wins!</p>
+    <button id="play_again_btn">Play Again</button>
+    <button id="close_win_popup" class="popup-close">&times;</button>
+  </div>
+</div>
+
+
 </html>
