@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="HKCheckers.html">HKCheckers</a><ul class='members'><li data-type='member'><a href="HKCheckers.html#.directions">directions</a></li><li data-type='member'><a href="HKCheckers.html#.piece_strings">piece_strings</a></li></ul><ul class='methods'><li data-type='method'><a href="HKCheckers.html#.apply_move">apply_move</a></li><li data-type='method'><a href="HKCheckers.html#.empty_board">empty_board</a></li><li data-type='method'><a href="HKCheckers.html#.get_adjacent_in">get_adjacent_in</a></li><li data-type='method'><a href="HKCheckers.html#.get_initial_board">get_initial_board</a></li><li data-type='method'><a href="HKCheckers.html#.get_valid_moves">get_valid_moves</a></li><li data-type='method'><a href="HKCheckers.html#.is_winning_for_player">is_winning_for_player</a></li><li data-type='method'><a href="HKCheckers.html#.next_player">next_player</a></li><li data-type='method'><a href="HKCheckers.html#.place_piece">place_piece</a></li><li data-type='method'><a href="HKCheckers.html#.play_turn">play_turn</a></li><li data-type='method'><a href="HKCheckers.html#.to_string">to_string</a></li></ul></li></ul><h3>Global</h3><ul><li><a href="global.html#get_clear_hop_landing">get_clear_hop_landing</a></li><li><a href="global.html#get_recursive_hop_moves">get_recursive_hop_moves</a></li><li><a href="global.html#get_step_moves">get_step_moves</a></li><li><a href="global.html#is_valid_position">is_valid_position</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="HKCheckers.html">HKCheckers</a><ul class='members'><li data-type='member'><a href="HKCheckers.html#.directions">directions</a></li><li data-type='member'><a href="HKCheckers.html#.piece_strings">piece_strings</a></li></ul><ul class='methods'><li data-type='method'><a href="HKCheckers.html#.apply_move">apply_move</a></li><li data-type='method'><a href="HKCheckers.html#.empty_board">empty_board</a></li><li data-type='method'><a href="HKCheckers.html#.get_adjacent_in">get_adjacent_in</a></li><li data-type='method'><a href="HKCheckers.html#.get_initial_board">get_initial_board</a></li><li data-type='method'><a href="HKCheckers.html#.get_valid_moves">get_valid_moves</a></li><li data-type='method'><a href="HKCheckers.html#.is_winning_for_player">is_winning_for_player</a></li><li data-type='method'><a href="HKCheckers.html#.next_player">next_player</a></li><li data-type='method'><a href="HKCheckers.html#.place_piece">place_piece</a></li><li data-type='method'><a href="HKCheckers.html#.play_turn">play_turn</a></li><li data-type='method'><a href="HKCheckers.html#.to_string">to_string</a></li></ul></li></ul><h3>Global</h3><ul><li><a href="global.html#get_clear_hop_landing">get_clear_hop_landing</a></li><li><a href="global.html#get_recursive_hop_moves">get_recursive_hop_moves</a></li><li><a href="global.html#get_step_moves">get_step_moves</a></li><li><a href="global.html#make_position_checkers">make_position_checkers</a></li></ul>
     
 </nav>
 
@@ -119,10 +119,12 @@ HKCheckers.empty_board = function () {
 
 /**
  * A Position is a 2D coordinate representing a piece's position on the board
- * in the format: [row, col]
+ * with named properties `row` and `col`.
  *
  * @memberof HKCheckers
- * @typedef {[number, number]} Position
+ * @typedef {Object} Position
+ * @property {number} row - Row index (0-based)
+ * @property {number} col - Column index (0-based)
  */
 
 /**
@@ -248,18 +250,32 @@ HKCheckers.get_valid_moves = function (board, position) {
 };
 
 /**
- * Helper function to check whether a position is within bounds and empty.
+ * Returns different position checkers depending on type.
+ * - "on_board": checks only bounds
+ * - "empty": checks if cell is on board and empty (=== 0)
+ * - "occupied": checks if cell is on board and contains a piece (1 or 2)
  *
- * @param {HKCheckers.Board} board - The board to check against
- * @returns {(position: HKCheckers.Position) => boolean}
+ * @param {HKCheckers.Board} board
+ * @returns {Object} { is_on_board, is_empty, is_occupied }
  */
-const is_valid_position = function (board) {
-    return function ([row, col]) {
-        return (
-            row >= 0 &amp;&amp; row &lt; 9 &amp;&amp;
-            col >= 0 &amp;&amp; col &lt; 9 &amp;&amp;
-            R.path([row, col], board) === 0
-        );
+const make_position_checkers = function (board) {
+    const is_on_board = function ([row, col]) {
+        return row >= 0 &amp;&amp; row &lt; 9 &amp;&amp; col >= 0 &amp;&amp; col &lt; 9;
+    };
+
+    const is_empty = function (pos) {
+        return is_on_board(pos) &amp;&amp; R.path(pos, board) === 0;
+    };
+
+    const is_occupied = function (pos) {
+        const val = R.path(pos, board);
+        return is_on_board(pos) &amp;&amp; (val === 1 || val === 2);
+    };
+
+    return {
+        is_on_board: is_on_board,
+        is_empty: is_empty,
+        is_occupied: is_occupied
     };
 };
 
@@ -273,15 +289,18 @@ const is_valid_position = function (board) {
 const get_step_moves = function (board, position) {
     const row = position[0];
     const col = position[1];
-    const is_valid = is_valid_position(board);
+
+    const checkers = make_position_checkers(board);
+    const is_empty = checkers.is_empty;
 
     return R.pipe(
         R.map(function (delta) {
             return [row + delta[0], col + delta[1]];
         }),
-        R.filter(is_valid)
+        R.filter(is_empty)
     )(HKCheckers.directions);
 };
+
 
 HKCheckers.get_step_moves = get_step_moves;
 
@@ -305,7 +324,7 @@ HKCheckers.get_step_moves = get_step_moves;
  */
 const get_clear_hop_landing = function (
     get,
-    is_valid,
+    is_on_board,
     row,
     col,
     delta_row,
@@ -319,7 +338,7 @@ const get_clear_hop_landing = function (
         const mid = [row + delta_row * x, col + delta_col * x];
         const landing = [row + delta_row * x * 2, col + delta_col * x * 2];
 
-        if (!is_valid(mid) || !is_valid(landing)) {
+        if (!is_on_board(mid) || !is_on_board(landing)) {
             break;
         }
 
@@ -359,6 +378,7 @@ const get_clear_hop_landing = function (
     return hops;
 };
 
+
 /**
  * Recursively finds all valid hop destinations for a marble starting
  * at a given position. Allows multi-hop paths. The original start
@@ -370,7 +390,7 @@ const get_clear_hop_landing = function (
  * @returns {HKCheckers.Position[]} All reachable hop destinations.
  */
 const get_recursive_hop_moves = function (board, start) {
-    const is_valid = is_valid_position(board);
+    const {is_on_board} = make_position_checkers(board);
     const visited = new Set();
     const hops = [];
 
@@ -392,18 +412,19 @@ const get_recursive_hop_moves = function (board, start) {
             const dc = HKCheckers.directions[i][1];
             const new_hops = get_clear_hop_landing(
                 get,
-                is_valid,
+                is_on_board,
                 row,
                 col,
                 dr,
-                dc
+                dc,
+                4
             );
 
             let j = 0;
             while (j &lt; new_hops.length) {
                 const landing = new_hops[j];
                 const key = landing.toString();
-                if (!visited.has(key)) {
+                if (!visited.has(key) &amp;&amp; !R.equals(landing, start)) {
                     visited.add(key);
                     hops.push(landing);
                     explore(landing);
@@ -418,6 +439,7 @@ const get_recursive_hop_moves = function (board, start) {
     explore(start);
     return hops;
 };
+
 
 /**
  * Returns the subset of valid destinations for a piece that are directly
@@ -443,14 +465,7 @@ HKCheckers.get_adjacent_in = function (board, valid, current, first, start) {
     const [row, col] = current;
     const result = [];
 
-    const is_valid = function (pos) {
-        return (
-            pos[0] >= 0 &amp;&amp;
-            pos[0] &lt; 9 &amp;&amp;
-            pos[1] >= 0 &amp;&amp;
-            pos[1] &lt; 9
-        );
-    };
+    const {is_on_board} = make_position_checkers(board);
 
     const get = function (pos) {
         return (
@@ -475,7 +490,7 @@ HKCheckers.get_adjacent_in = function (board, valid, current, first, start) {
         const dc = HKCheckers.directions[i][1];
         const hops = get_clear_hop_landing(
             get,
-            is_valid,
+            is_on_board,
             row,
             col,
             dr,
@@ -606,7 +621,7 @@ export default Object.freeze(HKCheckers);
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.4</a> on Wed Jun 25 2025 01:32:00 GMT+0100 (British Summer Time) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.4</a> on Thu Jun 26 2025 10:44:54 GMT+0800 (Hong Kong Standard Time) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

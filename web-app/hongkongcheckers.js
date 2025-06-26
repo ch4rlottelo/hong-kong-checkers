@@ -72,10 +72,12 @@ HKCheckers.empty_board = function () {
 
 /**
  * A Position is a 2D coordinate representing a piece's position on the board
- * in the format: [row, col]
+ * with named properties `row` and `col`.
  *
  * @memberof HKCheckers
- * @typedef {[number, number]} Position
+ * @typedef {Object} Position
+ * @property {number} row - Row index (0-based)
+ * @property {number} col - Column index (0-based)
  */
 
 /**

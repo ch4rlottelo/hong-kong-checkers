@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="HKCheckers.html">HKCheckers</a><ul class='members'><li data-type='member'><a href="HKCheckers.html#.directions">directions</a></li><li data-type='member'><a href="HKCheckers.html#.piece_strings">piece_strings</a></li></ul><ul class='methods'><li data-type='method'><a href="HKCheckers.html#.apply_move">apply_move</a></li><li data-type='method'><a href="HKCheckers.html#.empty_board">empty_board</a></li><li data-type='method'><a href="HKCheckers.html#.get_adjacent_in">get_adjacent_in</a></li><li data-type='method'><a href="HKCheckers.html#.get_initial_board">get_initial_board</a></li><li data-type='method'><a href="HKCheckers.html#.get_valid_moves">get_valid_moves</a></li><li data-type='method'><a href="HKCheckers.html#.is_winning_for_player">is_winning_for_player</a></li><li data-type='method'><a href="HKCheckers.html#.next_player">next_player</a></li><li data-type='method'><a href="HKCheckers.html#.place_piece">place_piece</a></li><li data-type='method'><a href="HKCheckers.html#.play_turn">play_turn</a></li><li data-type='method'><a href="HKCheckers.html#.to_string">to_string</a></li></ul></li></ul><h3>Global</h3><ul><li><a href="global.html#get_clear_hop_landing">get_clear_hop_landing</a></li><li><a href="global.html#get_recursive_hop_moves">get_recursive_hop_moves</a></li><li><a href="global.html#get_step_moves">get_step_moves</a></li><li><a href="global.html#is_valid_position">is_valid_position</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="HKCheckers.html">HKCheckers</a><ul class='members'><li data-type='member'><a href="HKCheckers.html#.directions">directions</a></li><li data-type='member'><a href="HKCheckers.html#.piece_strings">piece_strings</a></li></ul><ul class='methods'><li data-type='method'><a href="HKCheckers.html#.apply_move">apply_move</a></li><li data-type='method'><a href="HKCheckers.html#.empty_board">empty_board</a></li><li data-type='method'><a href="HKCheckers.html#.get_adjacent_in">get_adjacent_in</a></li><li data-type='method'><a href="HKCheckers.html#.get_initial_board">get_initial_board</a></li><li data-type='method'><a href="HKCheckers.html#.get_valid_moves">get_valid_moves</a></li><li data-type='method'><a href="HKCheckers.html#.is_winning_for_player">is_winning_for_player</a></li><li data-type='method'><a href="HKCheckers.html#.next_player">next_player</a></li><li data-type='method'><a href="HKCheckers.html#.place_piece">place_piece</a></li><li data-type='method'><a href="HKCheckers.html#.play_turn">play_turn</a></li><li data-type='method'><a href="HKCheckers.html#.to_string">to_string</a></li></ul></li></ul><h3>Global</h3><ul><li><a href="global.html#get_clear_hop_landing">get_clear_hop_landing</a></li><li><a href="global.html#get_recursive_hop_moves">get_recursive_hop_moves</a></li><li><a href="global.html#get_step_moves">get_step_moves</a></li><li><a href="global.html#make_position_checkers">make_position_checkers</a></li></ul>
     
 </nav>
 
@@ -130,7 +130,7 @@
 
     
 
-    <h4 class="name" id="get_clear_hop_landing"><span class="type-signature"></span>get_clear_hop_landing<span class="signature">(get, is_valid, row, col, delta_row, delta_col, max_distance<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Array.&lt;HKCheckers.Position>}</span></h4>
+    <h4 class="name" id="get_clear_hop_landing"><span class="type-signature"></span>get_clear_hop_landing<span class="signature">(get, is_valid, row, col, delta_row, delta_col, max_distance<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Array.&lt;<a href="HKCheckers.html#.Position">HKCheckers.Position</a>>}</span></h4>
 
     
 
@@ -149,7 +149,7 @@ to ensure a clear path.</p></li></ul></dd>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="hongkongcheckers.js.html">hongkongcheckers.js</a>, <a href="hongkongcheckers.js.html#line241">line 241</a>
+        <a href="hongkongcheckers.js.html">hongkongcheckers.js</a>, <a href="hongkongcheckers.js.html#line260">line 260</a>
     </li></ul></dd>
     
 
@@ -481,7 +481,7 @@ checks if a position is on the board.</p></td>
     </dt>
     <dd>
         
-<span class="param-type">Array.&lt;HKCheckers.Position></span>
+<span class="param-type">Array.&lt;<a href="HKCheckers.html#.Position">HKCheckers.Position</a>></span>
 
 
 
@@ -497,7 +497,7 @@ checks if a position is on the board.</p></td>
 
     
 
-    <h4 class="name" id="get_recursive_hop_moves"><span class="type-signature"></span>get_recursive_hop_moves<span class="signature">(board, start)</span><span class="type-signature"> &rarr; {Array.&lt;HKCheckers.Position>}</span></h4>
+    <h4 class="name" id="get_recursive_hop_moves"><span class="type-signature"></span>get_recursive_hop_moves<span class="signature">(board, start)</span><span class="type-signature"> &rarr; {Array.&lt;<a href="HKCheckers.html#.Position">HKCheckers.Position</a>>}</span></h4>
 
     
 
@@ -515,7 +515,7 @@ position is treated as empty during exploration.</p></li></ul></dd>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="hongkongcheckers.js.html">hongkongcheckers.js</a>, <a href="hongkongcheckers.js.html#line315">line 315</a>
+        <a href="hongkongcheckers.js.html">hongkongcheckers.js</a>, <a href="hongkongcheckers.js.html#line335">line 335</a>
     </li></ul></dd>
     
 
@@ -617,7 +617,7 @@ position is treated as empty during exploration.</p></li></ul></dd>
             <td class="type">
             
                 
-<span class="param-type">HKCheckers.Position</span>
+<span class="param-type"><a href="HKCheckers.html#.Position">HKCheckers.Position</a></span>
 
 
 
@@ -665,7 +665,7 @@ position is treated as empty during exploration.</p></li></ul></dd>
     </dt>
     <dd>
         
-<span class="param-type">Array.&lt;HKCheckers.Position></span>
+<span class="param-type">Array.&lt;<a href="HKCheckers.html#.Position">HKCheckers.Position</a>></span>
 
 
 
@@ -681,7 +681,7 @@ position is treated as empty during exploration.</p></li></ul></dd>
 
     
 
-    <h4 class="name" id="get_step_moves"><span class="type-signature"></span>get_step_moves<span class="signature">(board, position)</span><span class="type-signature"> &rarr; {Array.&lt;HKCheckers.Position>}</span></h4>
+    <h4 class="name" id="get_step_moves"><span class="type-signature"></span>get_step_moves<span class="signature">(board, position)</span><span class="type-signature"> &rarr; {Array.&lt;<a href="HKCheckers.html#.Position">HKCheckers.Position</a>>}</span></h4>
 
     
 
@@ -697,7 +697,7 @@ position is treated as empty during exploration.</p></li></ul></dd>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="hongkongcheckers.js.html">hongkongcheckers.js</a>, <a href="hongkongcheckers.js.html#line226">line 226</a>
+        <a href="hongkongcheckers.js.html">hongkongcheckers.js</a>, <a href="hongkongcheckers.js.html#line242">line 242</a>
     </li></ul></dd>
     
 
@@ -799,7 +799,7 @@ position is treated as empty during exploration.</p></li></ul></dd>
             <td class="type">
             
                 
-<span class="param-type">HKCheckers.Position</span>
+<span class="param-type"><a href="HKCheckers.html#.Position">HKCheckers.Position</a></span>
 
 
 
@@ -847,7 +847,7 @@ position is treated as empty during exploration.</p></li></ul></dd>
     </dt>
     <dd>
         
-<span class="param-type">Array.&lt;HKCheckers.Position></span>
+<span class="param-type">Array.&lt;<a href="HKCheckers.html#.Position">HKCheckers.Position</a>></span>
 
 
 
@@ -863,7 +863,7 @@ position is treated as empty during exploration.</p></li></ul></dd>
 
     
 
-    <h4 class="name" id="is_valid_position"><span class="type-signature"></span>is_valid_position<span class="signature">(board)</span><span class="type-signature"></span></h4>
+    <h4 class="name" id="make_position_checkers"><span class="type-signature"></span>make_position_checkers<span class="signature">(board)</span><span class="type-signature"> &rarr; {Object}</span></h4>
 
     
 
@@ -873,13 +873,18 @@ position is treated as empty during exploration.</p></li></ul></dd>
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>Helper function to check whether a position is within bounds and empty.</p></li></ul></dd>
+    <dd class="tag-description"><ul class="dummy"><li><p>Returns different position checkers depending on type.</p>
+<ul>
+<li>&quot;on_board&quot;: checks only bounds</li>
+<li>&quot;empty&quot;: checks if cell is on board and empty (=== 0)</li>
+<li>&quot;occupied&quot;: checks if cell is on board and contains a piece (1 or 2)</li>
+</ul></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="hongkongcheckers.js.html">hongkongcheckers.js</a>, <a href="hongkongcheckers.js.html#line209">line 209</a>
+        <a href="hongkongcheckers.js.html">hongkongcheckers.js</a>, <a href="hongkongcheckers.js.html#line214">line 214</a>
     </li></ul></dd>
     
 
@@ -968,7 +973,7 @@ position is treated as empty during exploration.</p></li></ul></dd>
 
             
 
-            <td class="description last"><p>The board to check against</p></td>
+            <td class="description last"></td>
         </tr>
 
     
@@ -993,7 +998,24 @@ position is treated as empty during exploration.</p></li></ul></dd>
 <h5 class="h5-returns">Returns:</h5>
 
         
+<div class="param-desc">
+    <p>{ is_on_board, is_empty, is_occupied }</p>
+</div>
 
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+
+    </dd>
+</dl>
 
     
 
@@ -1019,7 +1041,7 @@ position is treated as empty during exploration.</p></li></ul></dd>
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.4</a> on Wed Jun 25 2025 01:32:00 GMT+0100 (British Summer Time) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.4</a> on Thu Jun 26 2025 10:44:54 GMT+0800 (Hong Kong Standard Time) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
