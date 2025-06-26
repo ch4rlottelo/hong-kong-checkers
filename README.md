@@ -2,6 +2,8 @@
 # Computing 2 Coursework Submission.
 **CID**: 02377010
 
+Please read How to Play first before playing by clicking How to Play button on top right of website!
+
 This is the submission template for your Computing 2 Applications coursework submission.
 
 ## Checklist
