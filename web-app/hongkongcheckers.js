@@ -56,7 +56,7 @@ const HKCheckers = Object.create(null);
  */
 HKCheckers.piece_strings = Object.freeze({
     "index": ["0", "1", "2"],
-    "marbles": ["⚫", "⚪", "🔴"]
+    "marbles": ["⚫", "🔴", "⚪"]
 });
 
 /**
@@ -134,24 +134,19 @@ HKCheckers.place_piece = function (board, [row, col], piece) {
  * @returns {HKCheckers.Board}
  */
 HKCheckers.get_initial_board = function () {
-    let board = HKCheckers.empty_board();
-
-
-    // Place Player 1's pieces
-    board = R.reduce(
+    const place_player_1 = (board) => R.reduce(
         (b, pos) => HKCheckers.place_piece(b, pos, 1),
         board,
         HKCheckers.starting_positions.player_1_start
     );
 
-    // Place Player 2's pieces
-    board = R.reduce(
+    const place_player_2 = (board) => R.reduce(
         (b, pos) => HKCheckers.place_piece(b, pos, 2),
         board,
         HKCheckers.starting_positions.player_2_start
     );
 
-    return board;
+    return place_player_2(place_player_1(HKCheckers.empty_board()));
 };
 
 /**
@@ -254,7 +249,6 @@ const get_step_moves = function (board, position) {
     )(HKCheckers.directions);
 };
 
-
 HKCheckers.get_step_moves = get_step_moves;
 
 /**
@@ -266,7 +260,7 @@ HKCheckers.get_step_moves = get_step_moves;
  * @function get_clear_hop_landing
  * @param {function(HKCheckers.Position): number} get - Function that returns
  * the board value at a position.
- * @param {function(HKCheckers.Position): boolean} is_valid - Function that
+ * @param {function(HKCheckers.Position): boolean} is_on_board - Function that
  * checks if a position is on the board.
  * @param {number} row - Starting row of the hop.
  * @param {number} col - Starting column of the hop.
@@ -284,53 +278,43 @@ const get_clear_hop_landing = function (
     delta_col,
     max_distance = 4
 ) {
-    let hops = [];
 
-    let x = 1;
-    while (x <= max_distance) {
+    const hops = R.map(function (x) {
         const mid = [row + delta_row * x, col + delta_col * x];
         const landing = [row + delta_row * x * 2, col + delta_col * x * 2];
 
         if (!is_on_board(mid) || !is_on_board(landing)) {
-            break;
+            return null;
         }
 
-        let clear_before = true;
-        let k = 1;
-        while (k < x && clear_before) {
-            if (get([row + delta_row * k, col + delta_col * k]) !== 0) {
-                clear_before = false;
-            }
-            k += 1;
-        }
+        const clear_before = R.all(function (k) {
+            return get([row + delta_row * k, col + delta_col * k]) === 0;
+        }, R.range(1, x));
 
-        let clear_after = true;
-        k = 1;
-        while (k < x && clear_after) {
-            if (get([mid[0] + delta_row * k, mid[1] + delta_col * k]) !== 0) {
-                clear_after = false;
-            }
-            k += 1;
-        }
+        const clear_after = R.all(function (k) {
+            return get([mid[0] + delta_row * k, mid[1] + delta_col * k]) === 0;
+        }, R.range(1, x));
 
         const mid_value = get(mid);
         const landing_value = get(landing);
 
-        if (
-            clear_before && clear_after &&
-            (mid_value === 1 || mid_value === 2) &&
-            landing_value === 0
-        ) {
-            hops.push(landing);
-            break;
-        }
+        return (
+            (
+                clear_before &&
+                clear_after &&
+                (mid_value === 1 || mid_value === 2) &&
+                landing_value === 0
+            )
+            ? landing
+            : null
+        );
+    }, R.range(1, max_distance + 1));
 
-        x += 1;
-    }
-
-    return hops;
+    return R.pipe(
+        R.reject(R.isNil),
+        R.take(1)
+    )(hops);
 };
-
 
 /**
  * Recursively finds all valid hop destinations for a marble starting
@@ -343,9 +327,8 @@ const get_clear_hop_landing = function (
  * @returns {HKCheckers.Position[]} All reachable hop destinations.
  */
 const get_recursive_hop_moves = function (board, start) {
-    const {is_on_board} = make_position_checkers(board);
-    const visited = new Set();
-    const hops = [];
+    const pos_to_str = (pos) => R.join(",", pos);
+    const is_on_board = make_position_checkers(board).is_on_board;
 
     const get = function (pos) {
         return (
@@ -355,42 +338,36 @@ const get_recursive_hop_moves = function (board, start) {
         );
     };
 
-    const explore = function (pos) {
-        const row = pos[0];
-        const col = pos[1];
-        let i = 0;
+    const explore = function (pos, visited) {
+        const [row, col] = pos;
 
-        while (i < HKCheckers.directions.length) {
-            const dr = HKCheckers.directions[i][0];
-            const dc = HKCheckers.directions[i][1];
-            const new_hops = get_clear_hop_landing(
-                get,
-                is_on_board,
-                row,
-                col,
-                dr,
-                dc,
-                4
-            );
+        const hops = R.chain(function (dir) {
+            const dr = dir[0];
+            const dc = dir[1];
+            return get_clear_hop_landing(get, is_on_board, row, col, dr, dc, 4);
+        }, HKCheckers.directions);
 
-            let j = 0;
-            while (j < new_hops.length) {
-                const landing = new_hops[j];
-                const key = landing.toString();
-                if (!visited.has(key) && !R.equals(landing, start)) {
-                    visited.add(key);
-                    hops.push(landing);
-                    explore(landing);
-                }
-                j += 1;
-            }
+        const new_hops = R.filter(function (landing) {
+            const not_visited = !R.includes(pos_to_str(landing), visited);
+            const not_start = !R.equals(landing, start);
+            return not_visited && not_start;
+        }, hops);
 
-            i += 1;
-        }
+        const updated_visited = R.concat(
+            visited,
+            R.map(function (x) {
+                return pos_to_str(x);
+            }, new_hops)
+        );
+
+        const recursive_hops = R.chain(function (landing) {
+            return explore(landing, updated_visited);
+        }, new_hops);
+
+        return R.concat(new_hops, recursive_hops);
     };
 
-    explore(start);
-    return hops;
+    return R.uniq(explore(start, []));
 };
 
 
@@ -416,9 +393,7 @@ HKCheckers.get_adjacent_in = function (board, valid, current, first, start) {
     }
 
     const [row, col] = current;
-    const result = [];
-
-    const {is_on_board} = make_position_checkers(board);
+    const is_on_board = make_position_checkers(board).is_on_board;
 
     const get = function (pos) {
         return (
@@ -428,34 +403,25 @@ HKCheckers.get_adjacent_in = function (board, valid, current, first, start) {
         );
     };
 
-    if (first) {
-        const step_moves = get_step_moves(board, current);
-        result.push.apply(result, valid.filter(function (pos) {
-            return step_moves.some(function (x) {
-                return R.equals(pos, x);
-            });
-        }));
-    }
+    const step_moves = (
+        first
+        ? R.filter(function (pos) {
+            return R.any(function (step) {
+                return R.equals(pos, step);
+            }, get_step_moves(board, current));
+        }, valid)
+        : []
+    );
 
-    let i = 0;
-    while (i < HKCheckers.directions.length) {
-        const dr = HKCheckers.directions[i][0];
-        const dc = HKCheckers.directions[i][1];
-        const hops = get_clear_hop_landing(
-            get,
-            is_on_board,
-            row,
-            col,
-            dr,
-            dc,
-            4
-        );
-        result.push.apply(result, hops);
-        i += 1;
-    }
+    const hop_moves = R.chain(function (dir) {
+        const dr = dir[0];
+        const dc = dir[1];
+        return get_clear_hop_landing(get, is_on_board, row, col, dr, dc, 4);
+    }, HKCheckers.directions);
 
-    return R.uniq(result);
+    return R.uniq(R.concat(step_moves, hop_moves));
 };
+
 
 /**
  * Moves a piece from one position to another.
